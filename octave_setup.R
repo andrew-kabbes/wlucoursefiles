@@ -6,7 +6,7 @@ find_octave <- function() {
   if (nzchar(override) && file.exists(override)) return(normalizePath(override))
   
   # 2. Anything on PATH (prefer the CLI build, which avoids launching the GUI)
-  for (nm in c("octave","octave-cli")) {
+  for (nm in c("octave-cli","octave")) {
     p <- Sys.which(nm)
     if (nzchar(p)) return(unname(p))
   }

@@ -33,8 +33,8 @@ find_octave <- function() {
 }
 
 octave_path <- find_octave()
-# Configure Octave graphics for R Markdown
-Sys.setenv(GNUTERM = "dumb")
+## Configure Octave graphics for R Markdown
+#Sys.setenv(GNUTERM = "dumb")
 knitr::opts_chunk$set(engine.path = list(octave = octave_path))
 
 octave_fn_dir <- file.path(tempdir(), "octave_fns")

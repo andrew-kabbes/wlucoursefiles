@@ -160,7 +160,8 @@ knit_engines$set(octave = function(options) {
     # bare filename if the PNG is in the working directory, else full path
     same_dir <- identical(plot_dir, normalizePath(getwd(), winslash = "/"))
     link <- if (same_dir) basename(files) else files
-    imgs <- sprintf("\n\n![](%s)\n\n", link)
+    # imgs <- sprintf("\n\n![](%s)\n\n", link)
+    imgs <- sprintf("\n\n\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{%s}\n\\end{center}\n\n", link)
   }
   paste(c(block, imgs), collapse = "\n")
 })

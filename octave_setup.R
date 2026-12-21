@@ -1,6 +1,8 @@
 library(knitr)
 
 find_octave <- function() {
+  # Configure Octave graphics for R Markdown
+  Sys.setenv(GNUTERM = "dumb")
   # 1. Explicit override: set OCTAVE_EXECUTABLE (or options(octave.path=...)) to force a location
   override <- Sys.getenv("OCTAVE_EXECUTABLE", unset = getOption("octave.path", ""))
   if (nzchar(override) && file.exists(override)) return(normalizePath(override))

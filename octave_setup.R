@@ -1,6 +1,19 @@
 library(knitr)
 
 # ---------------------------------------------------------------
+# 0. Remove stale Octave plots before rendering
+# ---------------------------------------------------------------
+plot_dir <- normalizePath(
+  getOption("octave.plot.dir", getwd()),
+  winslash = "/", mustWork = FALSE
+)
+
+dir.create(plot_dir, recursive = TRUE, showWarnings = FALSE)
+
+# Remove previously generated Octave PNG files
+unlink(Sys.glob(file.path(plot_dir, "octave-*.png")))
+
+# ---------------------------------------------------------------
 # 1. Locate Octave (works on macOS, Linux, Windows)
 # ---------------------------------------------------------------
 find_octave <- function() {
@@ -119,13 +132,16 @@ knit_engines$set(octave = function(options) {
   if (isFALSE(options$eval)) return(knitr::engine_output(options, options$code, NULL))
 
   # Where to put the PNGs: working directory unless overridden
-  plot_dir <- normalizePath(getOption("octave.plot.dir", getwd()),
-                            winslash = "/", mustWork = FALSE)
+  plot_dir <- normalizePath(
+    getOption("octave.plot.dir", getwd()),
+      winslash = "/", mustWork = FALSE
+    )
+  
   dir.create(plot_dir, recursive = TRUE, showWarnings = FALSE)
+  
   stem <- paste0("octave-", gsub("[^A-Za-z0-9_-]", "_", options$label), "-")
   prefix_abs <- file.path(plot_dir, stem)
-  unlink(Sys.glob(paste0(prefix_abs, "*.png")))   # remove stale plots
-
+  
   dpi <- 150
   w <- round(options$fig.width  * dpi)
   h <- round(options$fig.height * dpi)
@@ -152,15 +168,23 @@ knit_engines$set(octave = function(options) {
   # Collect the saved figures, in creation order
   files <- Sys.glob(paste0(prefix_abs, "*.png"))
   files <- files[order(as.integer(sub(".*?(\\d+)\\.png$", "\\1", files)))]
+  
   message("Octave plots saved: ",
           if (length(files)) paste(files, collapse = ", ") else "(none)")
-
+  
+  # Open each saved image in Preview (macOS)
+  if (interactive() && length(files) > 0) {
+    for (file in files) {
+      browseURL(normalizePath(file))
+    }
+  }
+  
   imgs <- character(0)
   if (length(files)) {
     # bare filename if the PNG is in the working directory, else full path
     same_dir <- identical(plot_dir, normalizePath(getwd(), winslash = "/"))
     link <- if (same_dir) basename(files) else files
-    # imgs <- sprintf("\n\n![](%s)\n\n", link)
+    # imgs <- sprintf("\n\n![](%s){width=50%%}\n\n", link)
     imgs <- sprintf("\n\n\\begin{center}\n\\includegraphics[width=0.5\\linewidth]{%s}\n\\end{center}\n\n", link)
   }
   paste(c(block, imgs), collapse = "\n")
